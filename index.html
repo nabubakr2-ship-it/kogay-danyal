@@ -552,23 +552,33 @@ async function addOwner(type) {
 
 async function loadDebts(type) {
   const debts = await sbGet('debts', type);
+  const grouped = {};
+  for (const d of debts) {
+    const key = d.owner_name;
+    if (!grouped[key]) grouped[key] = { owner_name: key, amount: 0, count: 0, items: [] };
+    grouped[key].amount += d.amount || 0;
+    grouped[key].count++;
+    grouped[key].items.push(d);
+  }
+  const rows = Object.values(grouped);
   const ul = document.getElementById('list-' + type);
-  const total = debts.reduce((s, d) => s + (d.amount || 0), 0);
-  ul.innerHTML = debts.map(d => `
+  const total = rows.reduce((s, r) => s + r.amount, 0);
+  ul.innerHTML = rows.map(r => `
     <li>
       <div class="row">
-        <span class="name">${d.owner_name}</span>
-        <span class="amount">${d.amount}</span>
+        <span class="name">${r.owner_name}${r.count > 1 ? ` <small>(${r.count})</small>` : ''}</span>
+        <span class="amount">${r.amount}</span>
       </div>
+      ${r.count > 1 ? `<div class="meta">${r.items.map(d => (d.amount||0)).join(' + ')} = ${r.amount}</div>` : ''}
       <div class="meta">
-        ${d.receipt_no ? 'پسولە: ' + d.receipt_no + ' · ' : ''}
-        ${d.debt_date || ''}
-        ${d.notes ? ' · ' + d.notes : ''}
+        ${r.items[0].receipt_no ? 'پسولە: ' + r.items[0].receipt_no + ' · ' : ''}
+        ${r.items.map(d => d.debt_date).filter(Boolean).join('، ')}
+        ${r.items[0].notes ? ' · ' + r.items[0].notes : ''}
       </div>
-      ${d.receipt_img ? `<img class="receipt-img" src="${d.receipt_img}" alt="پسولە">` : ''}
+      ${r.items.find(d => d.receipt_img) ? `<img class="receipt-img" src="${r.items.find(d => d.receipt_img).receipt_img}" alt="پسولە">` : ''}
     </li>`).join('');
   document.getElementById('total-' + type).textContent =
-    debts.length ? 'کۆی گشتی: ' + total : '';
+    rows.length ? 'کۆی گشتی: ' + total : '';
 }
 
 document.getElementById('debtForm').addEventListener('submit', async (e) => {
