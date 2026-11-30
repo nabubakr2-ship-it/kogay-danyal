@@ -298,7 +298,15 @@
     .modal h2 { font-size: 24px; }
     .add-btn { width: 60px; height: 60px; font-size: 34px; bottom: 20px; left: 20px; }
     button.back { top: 12px; right: 12px; font-size: 16px; padding: 8px 14px; }
-    .debt-list .name, .debt-list .amount { font-size: 17px; }
+    .pay-btn {
+    margin-top: 10px;
+    font-size: 16px;
+    padding: 8px 18px;
+    background: #17a2b8;
+    width: 100%;
+  }
+  .pay-btn:hover { background: #138496; }
+  .debt-list .name, .debt-list .amount { font-size: 17px; }
     .total { font-size: 18px; }
   }
 </style>
@@ -358,6 +366,35 @@
           <label>
             تێبینی
             <textarea name="notes" rows="3" placeholder="تێبینی..."></textarea>
+          </label>
+          <button type="submit">تۆمارکردن</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- پۆپ ئەپی پارەدان -->
+    <div class="modal-overlay" id="payModal" hidden>
+      <div class="modal">
+        <button class="close" type="button" onclick="closePayModal()">&times;</button>
+        <h2>پارەدان</h2>
+        <form id="payForm">
+          <input type="hidden" id="payType">
+          <input type="hidden" id="payOwner">
+          <label>
+            ناوی خاوەن قەرز
+            <input type="text" id="payOwnerName" disabled>
+          </label>
+          <label>
+            بڕی پارە
+            <input type="number" id="payAmount" min="0" placeholder="0">
+          </label>
+          <label>
+            بەروار
+            <input type="date" id="payDate">
+          </label>
+          <label>
+            تێبینی
+            <textarea id="payNotes" rows="3" placeholder="تێبینی..."></textarea>
           </label>
           <button type="submit">تۆمارکردن</button>
         </form>
@@ -456,6 +493,17 @@ function openModal() {
   const ownerType = currentView === 'debt-others' ? 'mine' : 'others';
   loadOwnerOptions(ownerType);
   document.getElementById('modal').hidden = false;
+}
+
+function openPayModal(type, ownerName) {
+  document.getElementById('payType').value = type;
+  document.getElementById('payOwner').value = ownerName;
+  document.getElementById('payOwnerName').value = ownerName;
+  document.getElementById('payModal').hidden = false;
+}
+
+function closePayModal() {
+  document.getElementById('payModal').hidden = true;
 }
 
 async function loadOwnerOptions(ownerType) {
@@ -569,6 +617,7 @@ async function loadDebts(type) {
         <span class="name">${r.owner_name}${r.count > 1 ? ` <small>(${r.count})</small>` : ''}</span>
         <span class="amount">${r.amount}</span>
       </div>
+      <button type="button" class="pay-btn" onclick="openPayModal('${type}', '${r.owner_name.replace(/'/g, "\\'")}')">پارەدان</button>
       ${r.count > 1 ? `<div class="meta">${r.items.map(d => (d.amount||0)).join(' + ')} = ${r.amount}</div>` : ''}
       <div class="meta">
         ${r.items[0].receipt_no ? 'پسولە: ' + r.items[0].receipt_no + ' · ' : ''}
@@ -611,6 +660,29 @@ document.getElementById('debtForm').addEventListener('submit', async (e) => {
   } catch (err) {
     alert('هەڵە: ' + String(err) + '\n' + (err && err.stack ? err.stack : ''));
     console.error(err);
+  }
+});
+
+document.getElementById('payForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const amount = parseInt(document.getElementById('payAmount').value);
+    if (!amount || amount <= 0) { alert('بڕی پارە بنووسە'); return; }
+    const notes = document.getElementById('payNotes').value.trim();
+    await sbPost('debts', {
+      type: document.getElementById('payType').value,
+      owner_name: document.getElementById('payOwner').value,
+      amount: -amount,
+      receipt_no: null,
+      receipt_img: null,
+      debt_date: document.getElementById('payDate').value || null,
+      notes: 'پارەدان' + (notes ? ' — ' + notes : ''),
+    });
+    document.getElementById('payForm').reset();
+    closePayModal();
+    loadDebts(document.getElementById('payType').value);
+  } catch (err) {
+    alert('هەڵە: ' + err.message);
   }
 });
 </script>
