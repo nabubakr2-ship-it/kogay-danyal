@@ -325,12 +325,20 @@
 
     <form id="debt-others" hidden onsubmit="return false">
       <h1 class="form-title">قەرزی کێم لەسەرە</h1>
+      <div class="search-row">
+        <input type="text" id="debtSearch-others" placeholder="گەڕان بە ناو..." onkeydown="if(event.key==='Enter')filterDebts('others')">
+        <button type="button" class="search-btn" onclick="filterDebts('others')">گەڕان</button>
+      </div>
       <ul class="debt-list" id="list-others"></ul>
       <div class="total" id="total-others"></div>
     </form>
 
     <form id="debt-mine" hidden onsubmit="return false">
       <h1 class="form-title">قەرزەکانم</h1>
+      <div class="search-row">
+        <input type="text" id="debtSearch-mine" placeholder="گەڕان بە ناو..." onkeydown="if(event.key==='Enter')filterDebts('mine')">
+        <button type="button" class="search-btn" onclick="filterDebts('mine')">گەڕان</button>
+      </div>
       <ul class="debt-list" id="list-mine"></ul>
       <div class="total" id="total-mine"></div>
     </form>
@@ -601,8 +609,21 @@ async function addOwner(type) {
   loadOwners(type);
 }
 
+const debtsCache = {};
+
 async function loadDebts(type) {
-  const debts = await sbGet('debts', type);
+  debtsCache[type] = await sbGet('debts', type);
+  renderDebts(type);
+}
+
+function filterDebts(type) {
+  renderDebts(type);
+}
+
+function renderDebts(type) {
+  const filter = (document.getElementById('debtSearch-' + type)?.value || '').trim().toLowerCase();
+  const debts = (debtsCache[type] || []).filter(d =>
+    !filter || d.owner_name.toLowerCase().includes(filter));
   const grouped = {};
   for (const d of debts) {
     const key = d.owner_name;
