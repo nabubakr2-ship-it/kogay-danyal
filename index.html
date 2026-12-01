@@ -187,7 +187,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
   }
   .debt-list .name { font-size: 16px; font-weight: 700; }
   .debt-list .amount { font-size: 16px; color: #1f3a5f; font-weight: 700; white-space: nowrap; }
@@ -286,14 +287,11 @@
   }
 
   .pay-btn {
-    margin-top: 8px;
-    margin-right: auto;
-    display: block;
-    font-size: 14px;
-    padding: 7px 16px;
+    font-size: 13px;
+    padding: 5px 14px;
     background: #ffc107;
     color: #333;
-    width: auto;
+    white-space: nowrap;
   }
   .pay-btn:hover { background: #e0a800; }
 
@@ -641,8 +639,8 @@ function renderDebts(type) {
       <div class="row">
         <span class="name">${r.owner_name}</span>
         <span class="amount">${r.amount}</span>
+        <button type="button" class="pay-btn" onclick="openPayModal('${type}', '${r.owner_name.replace(/'/g, "\\'")}')">پارەدان</button>
       </div>
-      <button type="button" class="pay-btn" onclick="openPayModal('${type}', '${r.owner_name.replace(/'/g, "\\'")}')">پارەدان</button>
     </li>`).join('');
   document.getElementById('total-' + type).textContent =
     rows.length ? 'کۆی گشتی: ' + total : '';
