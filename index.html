@@ -294,6 +294,33 @@
     white-space: nowrap;
   }
   .pay-btn:hover { background: #e0a800; }
+  .info-btn {
+    font-size: 13px;
+    padding: 5px 14px;
+    background: #6c757d;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .info-btn:hover { background: #545b62; }
+  .info-owner {
+    background: #f0f3f8;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 15px;
+    line-height: 1.9;
+  }
+  .info-owner b { color: #1f3a5f; }
+  .info-record {
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .info-record .amt { font-weight: 700; color: #1f3a5f; }
+  .info-record .neg { color: #28a745; }
+  .info-record img { max-width: 100%; max-height: 140px; border-radius: 6px; margin-top: 6px; }
 
   @media (max-width: 600px) {
     body { padding: 16px 8px; }
@@ -379,6 +406,16 @@
           </label>
           <button type="submit">تۆمارکردن</button>
         </form>
+      </div>
+    </div>
+
+    <!-- پۆپ ئەپی زانیاری -->
+    <div class="modal-overlay" id="infoModal" hidden>
+      <div class="modal">
+        <button class="close" type="button" onclick="closeInfoModal()">&times;</button>
+        <h2>زانیاری</h2>
+        <div class="info-owner" id="infoOwner"></div>
+        <div id="infoRecords"></div>
       </div>
     </div>
 
@@ -516,6 +553,36 @@ function closePayModal() {
   document.getElementById('payModal').hidden = true;
 }
 
+async function openInfoModal(type, ownerName) {
+  document.getElementById('infoOwner').innerHTML = '<b>بارکردن...</b>';
+  document.getElementById('infoRecords').innerHTML = '';
+  document.getElementById('infoModal').hidden = false;
+
+  const ownerType = type === 'others' ? 'mine' : 'others';
+  const owners = await sbGet('owners', ownerType);
+  const owner = owners.find(o => o.owner_name === ownerName);
+  document.getElementById('infoOwner').innerHTML = owner ? `
+    <b>ئایدی:</b> ${owner.uid || '—'}<br>
+    <b>ناو:</b> ${owner.owner_name}<br>
+    <b>مۆبایل:</b> ${owner.mobile || '—'}<br>
+    <b>ناونیشان:</b> ${owner.address || '—'}
+  ` : `<b>ناو:</b> ${ownerName}`;
+
+  const debts = (debtsCache[type] || []).filter(d => d.owner_name === ownerName);
+  document.getElementById('infoRecords').innerHTML = debts.map(d => `
+    <div class="info-record">
+      <span class="amt ${d.amount < 0 ? 'neg' : ''}">${d.amount}</span>
+      ${d.debt_date ? ' · ' + d.debt_date : ''}
+      ${d.receipt_no ? ' · پسولە: ' + d.receipt_no : ''}
+      ${d.notes ? '<br>' + d.notes : ''}
+      ${d.receipt_img ? `<br><img src="${d.receipt_img}" alt="پسولە">` : ''}
+    </div>`).join('') || '<i>هیچ تۆمارێک نییە</i>';
+}
+
+function closeInfoModal() {
+  document.getElementById('infoModal').hidden = true;
+}
+
 async function loadOwnerOptions(ownerType) {
   const owners = await sbGet('owners', ownerType);
   const sel = document.getElementById('ownerSelect');
@@ -639,6 +706,7 @@ function renderDebts(type) {
       <div class="row">
         <span class="name">${r.owner_name}</span>
         <span class="amount">${r.amount}</span>
+        <button type="button" class="info-btn" onclick="openInfoModal('${type}', '${r.owner_name.replace(/'/g, "\\'")}')">زانیاری</button>
         <button type="button" class="pay-btn" onclick="openPayModal('${type}', '${r.owner_name.replace(/'/g, "\\'")}')">پارەدان</button>
       </div>
     </li>`).join('');
