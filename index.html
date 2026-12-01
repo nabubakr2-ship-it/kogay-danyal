@@ -320,7 +320,12 @@
   }
   .info-record .amt { font-weight: 700; color: #1f3a5f; }
   .info-record .neg { color: #28a745; }
-  .info-record img { max-width: 100%; max-height: 300px; border-radius: 6px; margin-top: 6px; cursor: pointer; }
+  .info-record img { max-width: 100%; max-height: 300px; border-radius: 6px; margin-top: 6px; cursor: zoom-in; }
+  .img-modal-img {
+    max-width: 95%;
+    max-height: 85vh;
+    border-radius: 8px;
+  }
 
   @media (max-width: 600px) {
     body { padding: 16px 8px; }
@@ -407,6 +412,11 @@
           <button type="submit">تۆمارکردن</button>
         </form>
       </div>
+    </div>
+
+    <!-- پۆپ ئەپی وێنە -->
+    <div class="modal-overlay" id="imgModal" hidden onclick="closeImgModal()">
+      <img class="img-modal-img" id="imgModalImg" src="" alt="وێنە">
     </div>
 
     <!-- پۆپ ئەپی زانیاری -->
@@ -575,12 +585,21 @@ async function openInfoModal(type, ownerName) {
       ${d.debt_date ? ' · ' + d.debt_date : ''}
       ${d.receipt_no ? ' · پسولە: ' + d.receipt_no : ''}
       ${d.notes ? '<br>' + d.notes : ''}
-      ${d.receipt_img ? `<br><img src="${d.receipt_img}" alt="پسولە">` : ''}
+      ${d.receipt_img ? `<br><img src="${d.receipt_img}" alt="پسولە" onclick="openImgModal(this.src)">` : ''}
     </div>`).join('') || '<i>هیچ تۆمارێک نییە</i>';
 }
 
 function closeInfoModal() {
   document.getElementById('infoModal').hidden = true;
+}
+
+function openImgModal(src) {
+  document.getElementById('imgModalImg').src = src;
+  document.getElementById('imgModal').hidden = false;
+}
+
+function closeImgModal() {
+  document.getElementById('imgModal').hidden = true;
 }
 
 async function loadOwnerOptions(ownerType) {
