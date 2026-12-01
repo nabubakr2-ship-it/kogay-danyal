@@ -575,14 +575,22 @@ async function openInfoModal(type, ownerName) {
   const ownerType = type === 'others' ? 'mine' : 'others';
   const owners = await sbGet('owners', ownerType);
   const owner = owners.find(o => o.owner_name === ownerName);
-  document.getElementById('infoOwner').innerHTML = owner ? `
+  const ownerDebts = (debtsCache[type] || []).filter(d => d.owner_name === ownerName);
+  const totalDebt = ownerDebts.filter(d => d.amount > 0).reduce((s, d) => s + d.amount, 0);
+  const totalPaid = ownerDebts.filter(d => d.amount < 0).reduce((s, d) => s - d.amount, 0);
+  const remaining = totalDebt - totalPaid;
+  document.getElementById('infoOwner').innerHTML = (owner ? `
     <b>ئایدی:</b> ${owner.uid || '—'}<br>
     <b>ناو:</b> ${owner.owner_name}<br>
     <b>مۆبایل:</b> ${owner.mobile || '—'}<br>
-    <b>ناونیشان:</b> ${owner.address || '—'}
-  ` : `<b>ناو:</b> ${ownerName}`;
+    <b>ناونیشان:</b> ${owner.address || '—'}<br>
+  ` : `<b>ناو:</b> ${ownerName}<br>`) + `
+    <b>کۆی قەرز:</b> ${totalDebt}<br>
+    <b>کۆی پارەی دراو:</b> ${totalPaid}<br>
+    <b>کۆی پارەی ماوە:</b> ${remaining}
+  `;
 
-  const debts = (debtsCache[type] || []).filter(d => d.owner_name === ownerName);
+  const debts = ownerDebts;
   document.getElementById('infoRecords').innerHTML = debts.map(d => `
     <div class="info-record">
       <span class="amt ${d.amount < 0 ? 'neg' : ''}">${d.amount}</span>
