@@ -639,17 +639,10 @@ function renderDebts(type) {
   ul.innerHTML = rows.map(r => `
     <li>
       <div class="row">
-        <span class="name">${r.owner_name}${r.count > 1 ? ` <small>(${r.count})</small>` : ''}</span>
+        <span class="name">${r.owner_name}</span>
         <span class="amount">${r.amount}</span>
       </div>
       <button type="button" class="pay-btn" onclick="openPayModal('${type}', '${r.owner_name.replace(/'/g, "\\'")}')">پارەدان</button>
-      ${r.count > 1 ? `<div class="meta">${r.items.map(d => (d.amount||0)).join(' + ')} = ${r.amount}</div>` : ''}
-      <div class="meta">
-        ${r.items[0].receipt_no ? 'پسولە: ' + r.items[0].receipt_no + ' · ' : ''}
-        ${r.items.map(d => d.debt_date).filter(Boolean).join('، ')}
-        ${r.items[0].notes ? ' · ' + r.items[0].notes : ''}
-      </div>
-      ${r.items.find(d => d.receipt_img) ? `<img class="receipt-img" src="${r.items.find(d => d.receipt_img).receipt_img}" alt="پسولە">` : ''}
     </li>`).join('');
   document.getElementById('total-' + type).textContent =
     rows.length ? 'کۆی گشتی: ' + total : '';
